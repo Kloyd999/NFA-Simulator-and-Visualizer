@@ -64,9 +64,9 @@ class ProjectCreateOrUpdateSerializer(serializers.Serializer):
     def validate_name(self, value: str) -> str:
         stripped = value.strip()
         if not stripped:
-            raise serializers.ValidationError("Project name cannot be blank.")
+            raise serializers.ValidationError("Language name cannot be blank.")
         if len(stripped) > 100:
-            raise serializers.ValidationError("Project name cannot exceed 100 characters.")
+            raise serializers.ValidationError("Language name cannot exceed 100 characters.")
         return stripped
 
 
@@ -77,9 +77,9 @@ class ProjectPatchSerializer(serializers.Serializer):
     def validate_name(self, value: str) -> str:
         stripped = value.strip()
         if not stripped:
-            raise serializers.ValidationError("Project name cannot be blank.")
+            raise serializers.ValidationError("Language name cannot be blank.")
         if len(stripped) > 100:
-            raise serializers.ValidationError("Project name cannot exceed 100 characters.")
+            raise serializers.ValidationError("Language name cannot exceed 100 characters.")
         return stripped
 
 

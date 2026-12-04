@@ -60,7 +60,7 @@ def ensure_unique_project_name(name: str, exclude_project_id: int | None = None)
     if qs.exists():
         raise ApiError(
             code="DUPLICATE_PROJECT_NAME",
-            message=f"A project named '{name}' already exists.",
+            message=f"A language named '{name}' already exists.",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -151,8 +151,10 @@ def _replace_project_nfa_rows(project: Project, nfa_data: dict[str, Any]) -> Non
         )
         for idx, st in enumerate(nfa_data.get("states", []))
     ]
-    created_states = State.objects.bulk_create(state_objs)
-    state_by_name = {st.name: st for st in created_states}
+    State.objects.bulk_create(state_objs)
+    state_by_name = {
+        st.name: st for st in State.objects.filter(project=project)
+    }
 
     transition_objs = [
         Transition(

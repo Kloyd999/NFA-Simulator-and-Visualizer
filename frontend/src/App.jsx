@@ -216,7 +216,7 @@ export default function App() {
     [renameState, selectedState, showToast]
   );
 
-  // Save Project flow (FR-P01, FR-P02, FR-P07)
+  // Save Language flow (FR-P01, FR-P02, FR-P07)
   const handleQuickSave = async () => {
     if (!projectMeta.id) {
       setSaveDialog({
@@ -238,7 +238,7 @@ export default function App() {
       markSaved(saved);
       showToast("success", `Saved "${saved.name}".`);
     } catch (err) {
-      showToast("error", err.message || "Failed to save project.");
+      showToast("error", err.message || "Failed to save language.");
     }
   };
 
@@ -258,7 +258,7 @@ export default function App() {
           });
         }
         setProjectsRefreshTrigger((c) => c + 1);
-        showToast("success", `Renamed project to "${updated.name}".`);
+        showToast("success", `Renamed language to "${updated.name}".`);
       } else if (projectMeta.id) {
         const saved = await projectsApi.update(projectMeta.id, {
           name,
@@ -281,7 +281,7 @@ export default function App() {
       setSaveDialog((prev) => ({
         ...prev,
         isSaving: false,
-        error: detailText || "Failed to save project.",
+        error: detailText || "Failed to save language.",
       }));
     }
   };
@@ -324,7 +324,7 @@ export default function App() {
         setIsProjectsOpen(false);
         showToast("success", `Loaded "${full.name}".`);
       } catch (err) {
-        showToast("error", err.message || "Failed to load project.");
+        showToast("error", err.message || "Failed to load language.");
       }
     });
   };
@@ -332,9 +332,9 @@ export default function App() {
   const handleRequestDeleteProject = (proj) => {
     setConfirmState({
       isOpen: true,
-      title: "Delete Saved Project?",
+      title: "Delete Saved Language?",
       message: `This will permanently delete "${proj.name}" and all its states and transitions.`,
-      confirmLabel: "Delete Project",
+      confirmLabel: "Delete Language",
       confirmVariant: "danger",
       requireTypedText: proj.name,
       onConfirm: async () => {
@@ -347,7 +347,7 @@ export default function App() {
           setConfirmState((prev) => ({ ...prev, isOpen: false }));
           showToast("success", `Deleted "${proj.name}".`);
         } catch (err) {
-          showToast("error", err.message || "Failed to delete project.");
+          showToast("error", err.message || "Failed to delete language.");
         }
       },
     });
@@ -406,7 +406,7 @@ export default function App() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-800 border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer"
           >
             <FolderOpen className="w-3.5 h-3.5" />
-            Projects
+            Languages
           </button>
         </div>
       </header>
@@ -596,8 +596,8 @@ export default function App() {
 
       <SaveDialog
         isOpen={saveDialog.isOpen}
-        title={saveDialog.mode === "rename" ? "Rename Project" : "Save Project"}
-        submitLabel={saveDialog.mode === "rename" ? "Update Details" : "Save Project"}
+        title={saveDialog.mode === "rename" ? "Rename Language" : "Save Language"}
+        submitLabel={saveDialog.mode === "rename" ? "Update Details" : "Save Language"}
         initialName={
           saveDialog.mode === "rename"
             ? saveDialog.targetProject?.name || ""

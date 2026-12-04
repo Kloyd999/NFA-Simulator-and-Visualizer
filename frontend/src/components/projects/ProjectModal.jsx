@@ -27,7 +27,7 @@ export default function ProjectModal({
         if (!cancelled) setProjects(data || []);
       })
       .catch((err) => {
-        if (!cancelled) setError(err.message || "Failed to load projects.");
+        if (!cancelled) setError(err.message || "Failed to load languages.");
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -51,7 +51,7 @@ export default function ProjectModal({
           <div className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-indigo-600" />
             <h2 id="projects-modal-title" className="text-sm font-semibold text-slate-900">
-              Saved NFA Projects
+              Saved Languages
             </h2>
           </div>
 
@@ -84,15 +84,15 @@ export default function ProjectModal({
 
           {isLoading ? (
             <p className="text-xs text-slate-500 py-6 text-center">
-              Loading projects...
+              Loading languages...
             </p>
           ) : projects.length === 0 ? (
             <div className="text-center py-8 space-y-2">
               <p className="text-sm font-medium text-slate-700">
-                No saved projects yet
+                No saved languages yet
               </p>
               <p className="text-xs text-slate-500">
-                Build an NFA in the editor and click Save to store it in the database.
+                Build an NFA in the editor and click Save to store its language.
               </p>
             </div>
           ) : (
@@ -157,7 +157,7 @@ export default function ProjectModal({
                           onClick={() => onRequestDeleteProject(proj)}
                           className="p-1.5 rounded text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
                           aria-label={`Delete ${proj.name}`}
-                          title="Delete project"
+                          title="Delete language"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

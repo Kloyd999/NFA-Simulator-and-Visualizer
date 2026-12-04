@@ -5,7 +5,7 @@ export default function SaveDialog({
   isOpen,
   initialName = "",
   initialDescription = "",
-  title = "Save Project",
+  title = "Save Language",
   submitLabel = "Save",
   isSaving = false,
   error = "",
@@ -30,11 +30,11 @@ export default function SaveDialog({
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setLocalError("Project name is required.");
+      setLocalError("Language name is required.");
       return;
     }
     if (trimmed.length > 100) {
-      setLocalError("Project name cannot exceed 100 characters.");
+      setLocalError("Language name cannot exceed 100 characters.");
       return;
     }
     setLocalError("");
@@ -68,13 +68,13 @@ export default function SaveDialog({
         <form onSubmit={handleSubmit} className="p-4 space-y-3">
           <div>
             <label
-              htmlFor="project-name-input"
+              htmlFor="language-name-input"
               className="block text-xs font-medium text-slate-700 mb-1"
             >
-              Project Name <span className="text-red-500">*</span>
+              Language Name <span className="text-red-500">*</span>
             </label>
             <input
-              id="project-name-input"
+              id="language-name-input"
               type="text"
               maxLength={100}
               autoFocus
