@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   Background,
   ConnectionMode,
@@ -31,6 +31,23 @@ function GraphCanvas({
   onOpenNewTransition,
 }) {
   const { fitView } = useReactFlow();
+  const [edgeBends, setEdgeBends] = useState({});
+
+  const handleChangeEdgeBend = useCallback((edgeId, bend) => {
+    setEdgeBends((prev) => ({
+      ...prev,
+      [edgeId]: bend,
+    }));
+  }, []);
+
+  const handleResetEdgeBend = useCallback((edgeId) => {
+    setEdgeBends((prev) => {
+      if (!(edgeId in prev)) return prev;
+      const next = { ...prev };
+      delete next[edgeId];
+      return next;
+    });
+  }, []);
 
   const { nodes, edges } = useMemo(() => {
     const flow = nfaToFlow(nfa, {
@@ -39,6 +56,13 @@ function GraphCanvas({
       selectedState,
       highlightedErrorState,
     });
+
+    const obstacles = flow.nodes.map((node) => ({
+      id: node.id,
+      x: node.position.x + 32,
+      y: node.position.y + 32,
+      radius: node.data?.isAccepting ? 37 : 32,
+    }));
 
     return {
       nodes: flow.nodes.map((node) => ({
@@ -52,7 +76,11 @@ function GraphCanvas({
         ...edge,
         data: {
           ...edge.data,
+          obstacles,
+          customBend: edgeBends[edge.id] || null,
           onEditEdge,
+          onChangeEdgeBend: handleChangeEdgeBend,
+          onResetEdgeBend: handleResetEdgeBend,
         },
       })),
     };
@@ -64,6 +92,9 @@ function GraphCanvas({
     highlightedErrorState,
     onRenameState,
     onEditEdge,
+    edgeBends,
+    handleChangeEdgeBend,
+    handleResetEdgeBend,
   ]);
 
   const handleNodesChange = useCallback(

@@ -528,7 +528,7 @@ export default function App() {
             Inactive
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-5 border-t-2 border-dashed border-slate-600" />
+            <span className="w-5 border-t-2 border-slate-600" />
             ε-transition
           </span>
         </div>

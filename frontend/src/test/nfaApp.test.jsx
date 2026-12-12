@@ -3,6 +3,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 import { nfaToFlow, formatEdgeLabel } from "../utils/nfaToFlow";
+import {
+  computeAutoCurveOffset,
+  computeEdgeGeometry,
+  getQuadPoint,
+  screenPointToChordBend,
+} from "../utils/edgeRouting";
 import App from "../App";
 import InputTape from "../components/simulator/InputTape";
 import StepSimulator from "../components/simulator/StepSimulator";
@@ -319,5 +325,89 @@ describe("App end-to-end UI workflows (U01-U10)", () => {
     expect(screen.getAllByText("Accepted").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Rejected").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Invalid").length).toBeGreaterThan(0);
+  });
+});
+
+describe("edgeRouting utility", () => {
+  it("keeps edge straight when no state obstructs the path", () => {
+    const offset = computeAutoCurveOffset({
+      sx: 100,
+      sy: 180,
+      tx: 500,
+      ty: 180,
+      sourceId: "q0",
+      targetId: "q3",
+      obstacles: [
+        { id: "q0", x: 100, y: 180, radius: 32 },
+        { id: "q2", x: 300, y: 360, radius: 32 },
+        { id: "q3", x: 500, y: 180, radius: 32 },
+      ],
+      hasBidirectional: false,
+    });
+    expect(offset).toBe(0);
+  });
+
+  it("automatically curves around an intermediate state in the middle (e.g. q0 -> q3 past q2)", () => {
+    const obstacles = [
+      { id: "q0", x: 100, y: 180, radius: 32 },
+      { id: "q2", x: 300, y: 180, radius: 32 },
+      { id: "q3", x: 500, y: 180, radius: 37 },
+    ];
+    const offset = computeAutoCurveOffset({
+      sx: 100,
+      sy: 180,
+      tx: 500,
+      ty: 180,
+      sourceId: "q0",
+      targetId: "q3",
+      obstacles,
+      hasBidirectional: false,
+    });
+    // Must curve well above q2 (negative normal offset for left-to-right horizontal edge)
+    expect(offset).toBeLessThan(0);
+    const geom = computeEdgeGeometry({
+      sx: 100,
+      sy: 180,
+      tx: 500,
+      ty: 180,
+      sourceRadius: 32,
+      targetRadius: 41,
+      autoOffset: offset,
+    });
+    // Sample curve to verify clearance around q2
+    for (let i = 1; i < 16; i++) {
+      const pt = getQuadPoint(
+        geom.startX,
+        geom.startY,
+        geom.mx,
+        geom.my,
+        geom.endX,
+        geom.endY,
+        i / 16
+      );
+      expect(Math.hypot(pt.x - 300, pt.y - 180)).toBeGreaterThan(32 + 16);
+    }
+  });
+
+  it("round-trips manual drag handle position accurately through chord-frame bend", () => {
+    const sx = 100;
+    const sy = 180;
+    const tx = 500;
+    const ty = 180;
+    const px = 315;
+    const py = 70;
+
+    const customBend = screenPointToChordBend({ sx, sy, tx, ty, px, py });
+    const geom = computeEdgeGeometry({
+      sx,
+      sy,
+      tx,
+      ty,
+      sourceRadius: 0,
+      targetRadius: 0,
+      customBend,
+    });
+    expect(geom.midCurveX).toBeCloseTo(px, 5);
+    expect(geom.midCurveY).toBeCloseTo(py, 5);
   });
 });
